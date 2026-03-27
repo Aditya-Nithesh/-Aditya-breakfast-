@@ -36,19 +36,30 @@
   let activeFilter = 'all';
 
   // ════════════════════════════════════════════════
-  //  1. FETCH MENU from API
+  //  1. FETCH MENU from API (with fallback)
   // ════════════════════════════════════════════════
+  const FALLBACK_MENU = [
+    { id: 1, name: 'Dosa',   description: 'Crispy golden masala dosa served with fresh coconut chutney & sambar', price: 50, image_url: 'https://images.unsplash.com/photo-1743615467204-8fdaa85ff2db?q=80&w=600&auto=format&fit=crop', category: 'food' },
+    { id: 2, name: 'Idly',   description: 'Soft steamed idly (2 pcs) served with traditional chutney & sambar',   price: 40, image_url: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=600&auto=format&fit=crop', category: 'food' },
+    { id: 3, name: 'Upma',   description: 'Authentic rava upma tempered with mustard, curry leaves & nuts',        price: 45, image_url: 'https://images.unsplash.com/photo-1630409349197-b733a524b24e?q=80&w=600&auto=format&fit=crop', category: 'food' },
+    { id: 4, name: 'Pongal', description: 'Delicious ven pongal garnished with ghee, ginger & black pepper',      price: 50, image_url: 'https://images.unsplash.com/photo-1630409351211-d62ab2d24da4?q=80&w=600&auto=format&fit=crop', category: 'food' },
+    { id: 5, name: 'Poori',  description: 'Golden puffy poori (2 pcs) served with traditional potato masala/sagu',price: 55, image_url: 'https://images.unsplash.com/photo-1643892467625-65df6a500524?q=80&w=600&auto=format&fit=crop', category: 'food' },
+    { id: 6, name: 'Vade',   description: 'Crispy medu vade (2 pcs) with a soft interior, served with chutney',   price: 45, image_url: 'https://images.unsplash.com/photo-1756757077703-26dc3ba7e853?q=80&w=600&auto=format&fit=crop', category: 'food' },
+    { id: 7, name: 'Tea',    description: 'Freshly brewed aromatic Indian cutting tea (Masala Chai)',              price: 20, image_url: 'https://images.unsplash.com/photo-1609670438772-9cf3afc5052b?q=80&w=600&auto=format&fit=crop', category: 'beverage' },
+    { id: 8, name: 'Coffee', description: 'Authentic South Indian filter coffee in a traditional brass dabara',    price: 25, image_url: 'https://images.unsplash.com/photo-1758387941825-a6ecaec9c14d?q=80&w=600&auto=format&fit=crop', category: 'beverage' }
+  ];
+
   async function fetchMenu() {
     try {
       const res = await fetch('/api/menu');
       if (!res.ok) throw new Error('Server error');
       const data = await res.json();
-      menuItems = data.data || [];
+      menuItems = data.data && data.data.length > 0 ? data.data : FALLBACK_MENU;
       renderMenu(menuItems);
     } catch (err) {
-      console.error('Failed to fetch menu:', err);
-      menuGrid.innerHTML = '';
-      menuError.classList.remove('hidden');
+      console.warn('API unavailable, using fallback menu:', err);
+      menuItems = FALLBACK_MENU;
+      renderMenu(menuItems);
     }
   }
 
