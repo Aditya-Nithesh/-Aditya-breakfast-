@@ -63,14 +63,14 @@ app.get('/api/menu', async (req, res) => {
 // ─── POST /api/orders ─── Place a new order ───────────────────────────────────
 app.post('/api/orders', async (req, res) => {
   const { customer_name, items } = req.body;
-  // items: [{ menu_item_id, quantity, unit_price }]
 
   if (!items || items.length === 0) {
     return res.status(400).json({ success: false, message: 'Cart is empty.' });
   }
 
-  const conn = await db.getConnection();
+  let conn;
   try {
+    conn = await db.getConnection();
     await conn.beginTransaction();
 
     // Calculate total
@@ -113,11 +113,15 @@ app.post('/api/orders', async (req, res) => {
       total_amount: total_amount.toFixed(2)
     });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     console.error('Error placing order:', err);
-    res.status(500).json({ success: false, message: 'Failed to place order.' });
+    res.status(500).json({ 
+      success: false, 
+      message: 'Failed to place order. Database connection error.',
+      error: err.message 
+    });
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 });
 

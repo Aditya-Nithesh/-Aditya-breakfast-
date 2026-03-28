@@ -247,16 +247,21 @@
 
       if (data.success) {
         // Show QR modal
+        console.log('Order created:', data.order_id);
         modalOrderId.textContent = data.order_id;
         modalTotal.textContent   = '₹' + Number(data.total_amount).toFixed(2);
+        
+        // Ensure accurate order of operations
         openModal();
         closeCart();
       } else {
-        showToast('❌ ' + (data.message || 'Failed to place order'));
+        const errorMsg = data.message || 'Failed to place order';
+        console.error('Server error during checkout:', data);
+        showToast('❌ ' + errorMsg);
       }
     } catch (err) {
       console.error('Checkout error:', err);
-      showToast('❌ Network error. Please try again.');
+      showToast('❌ Network/Server error. Please check your DB connection.');
     } finally {
       checkoutBtn.textContent = 'Pay Now  💳';
       checkoutBtn.disabled = false;
